@@ -3,6 +3,7 @@ import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { SWRegister } from "@/components/SWRegister";
+import { AuthProvider } from "@/components/AuthProvider";
 
 const body = DM_Sans({
   variable: "--font-body",
@@ -37,8 +38,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${body.variable} ${display.variable}`}>
-        <AppShell>{children}</AppShell>
-        <SWRegister />
+        <AuthProvider>
+          <AppShell>{children}</AppShell>
+          <SWRegister />
+        </AuthProvider>
       </body>
     </html>
   );

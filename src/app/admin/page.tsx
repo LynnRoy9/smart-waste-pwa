@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/ui/PageHero";
 import { cities, reports } from "@/lib/data";
 
 export default function AdminPage() {
@@ -7,17 +8,18 @@ export default function AdminPage() {
 
   return (
     <div className="container" style={{ paddingBottom: 30 }}>
-      <div className="page-hero admin-hero">
-        <div>
-          <p className="eyebrow plain" style={{ marginBottom: 8 }}>Administration</p>
-          <h1>Municipal waste command</h1>
-          <p>Monitor city coverage, citizen reports, and cleanup performance at a glance.</p>
-        </div>
-        <button className="btn btn-green">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-          Export city report
-        </button>
-      </div>
+      <PageHero
+        eyebrow="Administration"
+        title="Municipal waste command"
+        description="Monitor city coverage, citizen reports, and cleanup performance at a glance."
+        align="between"
+        action={
+          <button className="btn btn-green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Export city report
+          </button>
+        }
+      />
 
       <div className="stat-grid">
         <div className="card stat-card">
