@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EcoWatch — Smart Waste Management PWA
 
-## Getting Started
+A Next.js Progressive Web App for reporting, tracking, and managing urban waste issues. Built with a green/orange design system inspired by the EcoWatch Stitch concept.
 
-First, run the development server:
+## Features
+
+- **Citizen reporting**: submit waste reports with photo, GPS/location, category, and AI-style classification hint.
+- **Report tracking**: view report status (Pending / In Progress / Resolved), timeline, and crew replies.
+- **Operator console**: live map view, complaints queue, dispatch/resolve actions.
+- **Notifications**: operator inbox for urgent reports, replies, and cleanup confirmations.
+- **Admin dashboard**: city overview, citizen counts, open complaints, and resolution metrics.
+- **PWA support**: web manifest + service worker for installability and basic offline caching.
+
+## Tech stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS v4 (with custom CSS)
+- No backend required for demo (sample data in `src/lib/data.ts`)
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app/` — routes (home, report, updates, report details, operator, notifications, admin)
+- `src/components/` — app shell and service worker registration
+- `src/lib/data.ts` — sample reports/notifications/cities
+- `public/manifest.json` + `public/sw.js` — PWA assets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is a front-end demo PWA. To make it production-ready, connect it to an API/database for reports, authentication (citizen/operator/admin roles), real file uploads, and push notifications.
