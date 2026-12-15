@@ -1,17 +1,18 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { roleLabel } from "@/lib/auth";
+import { BrandMark } from "@/components/BrandMark";
 
-type NavItem = { href: string; label: string; icon: "home" | "report" | "updates" | "operator" | "notifications" | "admin" | "login" };
+type NavItem = { href: string; label: string; icon: "home" | "report" | "updates" | "operator" | "notifications" | "admin" | "login" | "signup" };
 
 const base: NavItem[] = [{ href: "/", label: "Home", icon: "home" }];
 const guest: NavItem[] = [
   { href: "/login", label: "Login", icon: "login" },
-  { href: "/signup", label: "Sign up", icon: "report" },
+  { href: "/signup", label: "Sign up", icon: "signup" },
 ];
 const citizen: NavItem[] = [
   { href: "/report", label: "Report Waste", icon: "report" },
@@ -27,17 +28,45 @@ const admin: NavItem[] = [
   { href: "/admin", label: "Admin", icon: "admin" },
 ];
 
-function Icon({ name }: { name: NavItem["icon"] }) {
-  const c = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+function Icon({ name, className = "h-5 w-5" }: { name: NavItem["icon"]; className?: string }) {
+  const c = { className, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   switch (name) {
     case "home": return <svg {...c}><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>;
-    case "report": return <svg {...c}><path d="M12 5v14M5 12h14"/></svg>;
+    case "report": return <svg {...c}><path d="M11 5h2v14h-2z"/><path d="M5 11h14v2H5z"/></svg>;
     case "updates": return <svg {...c}><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="8"/></svg>;
     case "operator": return <svg {...c}><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="8" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>;
     case "notifications": return <svg {...c}><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>;
     case "admin": return <svg {...c}><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20v-11"/></svg>;
     case "login": return <svg {...c}><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>;
+    case "signup": return <svg {...c}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>;
   }
+}
+
+function NavLink({ item, active, onClick, mobile = false }: { item: NavItem; active: boolean; onClick?: () => void; mobile?: boolean }) {
+  const base = "group relative inline-flex items-center gap-2 rounded-xl font-semibold transition-all duration-200";
+  const desktop = active
+    ? "bg-gradient-to-b from-[#fffaf1] to-[#fff1d8] text-[#1a7a42] shadow-[0_8px_18px_rgba(243,154,45,0.28)] ring-1 ring-[#f39a2d]/35"
+    : "text-[#51685d] hover:bg-[#fff8ef] hover:text-[#1a7a42] hover:shadow-[0_4px_12px_rgba(243,154,45,0.12)]";
+  const mobileCls = active
+    ? "flex-col gap-1 rounded-2xl bg-gradient-to-b from-[#fffaf1] to-[#fff1d8] px-2 py-2 text-[11px] text-[#1a7a42] shadow-[0_8px_16px_rgba(243,154,45,0.28)] ring-1 ring-[#f39a2d]/25"
+    : "flex-col gap-1 rounded-2xl px-2 py-2 text-[11px] text-[#6a7f74] hover:bg-[#fffaf1]";
+
+  return (
+    <Link
+      href={item.href}
+      onClick={onClick}
+      className={`${base} ${mobile ? mobileCls : `px-3.5 py-2.5 text-sm ${desktop}`}`}
+      aria-current={active ? "page" : undefined}
+    >
+      <span className={`flex items-center justify-center ${active ? "text-[#d67d00]" : "text-[#6f8a7c] group-hover:text-[#d67d00]"} transition-colors`}>
+        <Icon name={item.icon} className={mobile ? "h-[20px] w-[20px]" : "h-[18px] w-[18px]"} />
+      </span>
+      <span className={mobile ? "leading-none" : ""}>
+        {mobile ? (item.label === "Report Waste" ? "Report" : item.label === "My Updates" ? "Updates" : item.label === "Notifications" ? "Alerts" : item.label) : item.label}
+      </span>
+      {!mobile && active && <span className="absolute inset-x-3 bottom-1.5 h-[3px] rounded-full bg-gradient-to-r from-[#f39a2d] to-[#ffbf63]" />}
+    </Link>
+  );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -54,109 +83,77 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const initials = session?.fullName ? session.fullName.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") : "G";
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="topbar-inner container">
-          <Link href="/" className="logo" aria-label="EcoWatch home">
-            <span className="logo-mark" aria-hidden>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 7l1 12c.1 1 .9 1.8 1.9 1.8h4.2c1 0 1.8-.8 1.9-1.8l1-12" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/><path d="M5 7h14" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/><path d="M9 7l.5-2h5l.5 2" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/></svg>
-            </span>
-            <span className="logo-text">
-              <span className="brand" style={{ fontSize: 22, color: "#1a7a42" }}>Eco</span>
-              <span className="brand" style={{ fontSize: 22, color: "#e08a10" }}>Watch</span>
-            </span>
-          </Link>
+    <div className="min-h-screen bg-[#f6fbf7] text-[#163024]">
+      <header className="sticky top-0 z-40 border-b border-[#e3ece7]/90 bg-white/90 shadow-[0_8px_24px_rgba(243,154,45,0.08)] backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[74px] w-[min(1180px,calc(100%-32px))] items-center gap-4 py-2 sm:w-[min(1180px,calc(100%-48px))]">
+          <BrandMark href="/" size={24} />
 
-          <button className="menu-btn" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <button
+            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#f2dfc2] bg-[#fff8ef] text-[#d67d00] shadow-[0_4px_10px_rgba(243,154,45,0.12)] lg:hidden"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
 
-          <nav className={`main-nav ${open ? "open" : ""}`} aria-label="Primary">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} className={`nav-link ${isActive(item.href) ? "active" : ""}`} onClick={() => setOpen(false)}>
-                {item.label}
-              </Link>
-            ))}
+          <nav className="hidden flex-1 items-center gap-1.5 lg:flex" aria-label="Primary">
+            {nav.map((item) => <NavLink key={item.href} item={item} active={isActive(item.href)} />)}
           </nav>
 
-          <div className="topbar-right">
-            <span className="live-pill"><span className="live-dot" />{session ? roleLabel(session.userType) : "Douala"}</span>
+          <div className="hidden items-center gap-3 lg:flex">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#dfeae5] bg-[#f6faf8] px-3.5 py-2 text-xs font-bold text-[#2f5a45]">
+              <span className="h-2 w-2 rounded-full bg-[#2fb86a] shadow-[0_0_0_4px_rgba(47,184,106,0.14)]" />
+              {session ? roleLabel(session.userType) : "Douala"}
+            </span>
             {ready && session ? (
-              <div className="user-menu">
-                <div className="avatar" aria-label="Signed in user" title={session.fullName}>{initials}</div>
-                <button className="logout-btn" onClick={logout}>Log out</button>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#f6b25a] to-[#e08a10] text-xs font-extrabold text-white shadow-[0_6px_14px_rgba(243,154,45,0.28)]" aria-label="Signed in user" title={session.fullName}>
+                  {initials}
+                </div>
+                <button className="text-sm font-bold text-[#6a7f74] transition-colors hover:text-[#c96f00]" onClick={logout}>Log out</button>
               </div>
             ) : (
-              <Link href="/login" className="avatar-link" aria-label="Login">
-                <div className="avatar guest">?</div>
-              </Link>
+              <Link href="/login" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#cfe3d8] bg-[#e8f3ed] text-sm font-extrabold text-[#1a7a42]" aria-label="Login">?</Link>
             )}
           </div>
         </div>
+
+        {open && (
+          <div className="border-t border-[#f0e2ca] bg-white px-4 py-3 shadow-[0_16px_30px_rgba(243,154,45,0.10)] lg:hidden">
+            <nav className="mx-auto flex w-[min(1180px,calc(100%-8px))] flex-col gap-1.5" aria-label="Mobile primary">
+              {nav.map((item) => <NavLink key={item.href} item={item} active={isActive(item.href)} onClick={() => setOpen(false)} />)}
+              <div className="mt-2 flex items-center justify-between rounded-xl bg-[#f8fbf9] px-3 py-2">
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#2f5a45]">
+                  <span className="h-2 w-2 rounded-full bg-[#2fb86a] shadow-[0_0_0_4px_rgba(47,184,106,0.14)]" />
+                  {session ? roleLabel(session.userType) : "Douala"}
+                </span>
+                {ready && session ? (
+                  <button className="text-sm font-bold text-[#c96f00]" onClick={() => { logout(); setOpen(false); }}>Log out</button>
+                ) : (
+                  <Link href="/login" onClick={() => setOpen(false)} className="text-sm font-bold text-[#1a7a42]">Log in</Link>
+                )}
+              </div>
+            </nav>
+          </div>
+        )}
       </header>
 
-      <main className="main">{children}</main>
+      <main className="pb-24 lg:pb-8">{children}</main>
 
-      <footer className="footer">
-        <div className="container footer-inner">
+      <footer className="border-t border-[#e3ece7] bg-[#fbfefd] py-7 pb-28 lg:pb-7">
+        <div className="mx-auto flex w-[min(1180px,calc(100%-32px))] flex-col items-start justify-between gap-4 sm:w-[min(1180px,calc(100%-48px))] md:flex-row md:items-center">
           <div>
-            <span className="brand" style={{ color: "#1a7a42" }}>Eco</span><span className="brand" style={{ color: "#e08a10" }}>Watch</span>
-            <p className="muted" style={{ margin: "6px 0 0", fontSize: 13 }}>Smart Waste Management System · Built for cleaner cities.</p>
+            <BrandMark href="/" size={20} />
+            <p className="mt-2 text-[13px] text-[#5f7268]">Smart Waste Management System — Built for cleaner cities.</p>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>© 2026 EcoWatch. Green &amp; Orange for a cleaner tomorrow.</p>
+          <p className="text-[13px] text-[#5f7268]">© 2026 EcoWatch. Green &amp; Orange for a cleaner tomorrow.</p>
         </div>
       </footer>
 
-      <nav className="mobile-tabbar" aria-label="Mobile">
-        {nav.slice(0, 5).map((item) => (
-          <Link key={item.href} href={item.href} className={`tab-item ${isActive(item.href) ? "active" : ""}`}>
-            <Icon name={item.icon} />
-            <span>{item.label === "Report Waste" ? "Report" : item.label === "My Updates" ? "Updates" : item.label === "Notifications" ? "Alerts" : item.label === "Sign up" ? "Sign up" : item.label}</span>
-          </Link>
-        ))}
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 gap-1 border-t border-[#f0e2ca] bg-white/95 px-2 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_28px_rgba(243,154,45,0.12)] backdrop-blur-xl lg:hidden" aria-label="Mobile">
+        {nav.slice(0, 5).map((item) => <NavLink key={item.href} item={item} active={isActive(item.href)} mobile />)}
       </nav>
-
-      <style jsx>{`
-        .app { min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.94); backdrop-filter: blur(10px); border-bottom: 1px solid #e3ece7; box-shadow: 0 6px 20px rgba(243,154,45,0.08); }
-        .topbar-inner { display: flex; align-items: center; gap: 24px; min-height: 72px; padding: 10px 0; }
-        .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; margin-right: 10px; }
-        .logo-mark { width: 40px; height: 40px; background: linear-gradient(135deg, #2fb86a, #1a7a42); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 6px 14px rgba(31,143,78,0.25); }
-        .logo-text { display: inline-flex; align-items: baseline; gap: 1px; }
-        .main-nav { display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap; }
-        .nav-link { position: relative; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #4f665b; text-decoration: none; transition: all .18s ease; }
-        .nav-link:hover { background: #fff8ef; color: #1a7a42; box-shadow: 0 4px 12px rgba(243,154,45,0.12); }
-        .nav-link.active { background: linear-gradient(180deg, #fffaf1 0%, #fff3df 100%); color: #1a7a42; box-shadow: 0 6px 16px rgba(243,154,45,0.28), 0 0 0 1px rgba(243,154,45,0.25); }
-        .nav-link.active::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 999px; background: linear-gradient(90deg, #f39a2d, #ffbf63); }
-        .topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
-        .live-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #f6faf8; border: 1px solid #dfeae5; border-radius: 999px; font-size: 13px; font-weight: 700; color: #2f5a45; white-space: nowrap; }
-        .live-dot { width: 8px; height: 8px; background: #2fb86a; border-radius: 50%; box-shadow: 0 0 0 4px rgba(47,184,106,0.15); }
-        .user-menu { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #f6b25a, #e08a10); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; box-shadow: 0 6px 14px rgba(243,154,45,0.28); }
-        .avatar.guest { background: #e8f3ed; color: #1a7a42; box-shadow: none; border: 1px solid #cfe3d8; }
-        .avatar-link { text-decoration: none; }
-        .logout-btn { background: transparent; border: none; color: #6a7f74; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 6px 0; }
-        .logout-btn:hover { color: #c96f00; }
-        .menu-btn { display: none; margin-left: auto; background: #fff8ef; border: 1px solid #f2dfc2; border-radius: 10px; width: 42px; height: 42px; align-items: center; justify-content: center; color: #d67d00; cursor: pointer; box-shadow: 0 4px 10px rgba(243,154,45,0.12); }
-        .main { flex: 1; padding-bottom: 24px; }
-        .footer { border-top: 1px solid #e3ece7; background: #fbfefd; padding: 28px 0; margin-top: 20px; }
-        .footer-inner { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
-        .mobile-tabbar { display: none; }
-        @media (max-width: 980px) {
-          .main-nav { display: none; position: absolute; top: calc(100% + 8px); left: 16px; right: 16px; flex-direction: column; align-items: stretch; background: #fff; border: 1px solid #f0e2ca; border-radius: 16px; padding: 10px; box-shadow: 0 16px 30px rgba(243,154,45,0.12); }
-          .main-nav.open { display: flex; }
-          .menu-btn { display: inline-flex; }
-          .topbar-right { margin-left: 0; }
-          .live-pill { display: none; }
-        }
-        @media (max-width: 720px) {
-          .main { padding-bottom: 92px; }
-          .footer { padding-bottom: 96px; }
-          .mobile-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(10px); border-top: 1px solid #f0e2ca; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50; box-shadow: 0 -8px 24px rgba(243,154,45,0.12); }
-          .tab-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; font-size: 11px; font-weight: 700; color: #6a7f74; text-decoration: none; border-radius: 12px; transition: all .18s ease; }
-          .tab-item.active { color: #1a7a42; background: linear-gradient(180deg, #fffaf1 0%, #fff1d8 100%); box-shadow: 0 6px 14px rgba(243,154,45,0.28), inset 0 0 0 1px rgba(243,154,45,0.22); }
-        }
-      `}</style>
     </div>
   );
 }

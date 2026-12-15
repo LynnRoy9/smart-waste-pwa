@@ -1,73 +1,67 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { reports, statusTone } from "@/lib/data";
 
+const statusChip: Record<string, string> = {
+  "pill-green": "bg-[#e6f5ec] text-[#1a7a42]",
+  "pill-orange": "bg-[#fff1dc] text-[#c96f00]",
+  "pill-gray": "bg-[#eef2f0] text-[#5f7268]",
+  "pill-red": "bg-[#fdeae8] text-[#c94a3a]",
+};
+
 export default function UpdatesPage() {
+  const pending = reports.filter(r => r.status === "Pending").length;
+  const progress = reports.filter(r => r.status === "In Progress").length;
+  const resolved = reports.filter(r => r.status === "Resolved").length;
   return (
-    <div className="container" style={{ paddingBottom: 30 }}>
-      <div className="page-hero">
-        <p className="eyebrow plain" style={{ marginBottom: 8 }}>Citizen updates</p>
-        <h1>My waste reports</h1>
-        <p>Track the status of issues you&apos;ve reported and see replies from cleanup crews.</p>
+    <div className="mx-auto w-[min(1180px,calc(100%-32px))] pb-8 sm:w-[min(1180px,calc(100%-48px))]">
+      <div className="py-7 pb-2">
+        <p className="m-0 mb-2 text-[13px] font-bold uppercase tracking-[0.04em] text-[#1a7a42]">Citizen updates</p>
+        <h1 className="m-0 mb-1.5 text-[clamp(26px,4vw,38px)] font-[800] tracking-[-0.02em] text-[#163024] [font-family:var(--font-display),var(--font-body),sans-serif]">My waste reports</h1>
+        <p className="m-0 max-w-[720px] text-[16px] leading-7 text-[#5f7268]">Track the status of issues you&apos;ve reported and see replies from cleanup crews.</p>
       </div>
 
-      <div className="summary-row">
-        <div className="summary-pill"><span className="num">{reports.length}</span> Total reports</div>
-        <div className="summary-pill"><span className="num orange">{reports.filter(r => r.status === "Pending").length}</span> Pending</div>
-        <div className="summary-pill"><span className="num green">{reports.filter(r => r.status === "In Progress").length}</span> In progress</div>
-        <div className="summary-pill"><span className="num mutedn">{reports.filter(r => r.status === "Resolved").length}</span> Resolved</div>
+      <div className="mt-2 mb-5 flex flex-wrap gap-3">
+        {[
+          { n: reports.length, label: "Total reports", cls: "text-[#173a2a]" },
+          { n: pending, label: "Pending", cls: "text-[#d67d00]" },
+          { n: progress, label: "In progress", cls: "text-[#1a7a42]" },
+          { n: resolved, label: "Resolved", cls: "text-[#6a7f74]" },
+        ].map((s) => (
+          <div key={s.label} className="inline-flex items-center gap-2 rounded-xl border border-[#dbe8e1] bg-white px-4 py-2.5 text-sm font-semibold text-[#4f665b]">
+            <span className={`text-lg font-[800] [font-family:var(--font-display),var(--font-body),sans-serif] ${s.cls}`}>{s.n}</span>{s.label}
+          </div>
+        ))}
       </div>
 
-      <div className="list">
+      <div className="grid gap-4">
         {reports.map((r) => (
-          <Link href={`/reports/${r.id}`} key={r.id} className="card report-card">
-            <div className="report-top">
-              <div className="report-id-row">
-                <span className="report-id">{r.id}</span>
-                <span className={`pill ${statusTone[r.status]}`}>{r.status}</span>
+          <Link href={`/reports/${r.id}`} key={r.id} className="block rounded-2xl border border-[#dbe9e1] bg-white p-5 no-underline shadow-[0_6px_18px_rgba(22,48,36,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(22,48,36,0.07)] sm:p-6">
+            <div className="mb-2.5 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="text-[13px] font-extrabold tracking-[0.02em] text-[#5f7268]">{r.id}</span>
+                <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${statusChip[statusTone[r.status]]}`}>{r.status}</span>
               </div>
-              <span className="muted" style={{ fontSize: 13 }}>{r.time}</span>
+              <span className="text-[13px] text-[#5f7268]">{r.time}</span>
             </div>
-            <h2 className="report-title">{r.title}</h2>
-            <p className="muted" style={{ margin: "0 0 12px", fontSize: 14 }}>{r.location}</p>
-            <div className="report-meta">
-              <span className="meta-chip">
+            <h2 className="m-0 mb-1 text-[20px] font-[800] text-[#173a2a] [font-family:var(--font-display),var(--font-body),sans-serif]">{r.title}</h2>
+            <p className="m-0 mb-3 text-sm text-[#5f7268]">{r.location}</p>
+            <div className="flex flex-wrap gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3ece7] bg-[#f5f9f7] px-2.5 py-1.5 text-xs font-bold text-[#4f665b]">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></svg>
                 {r.category}
               </span>
-              <span className="meta-chip ai">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#d3e8da] bg-[#eaf6ef] px-2.5 py-1.5 text-xs font-bold text-[#1a7a42]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg>
                 AI {r.confidence}%
               </span>
-              {r.crew && <span className="meta-chip crew">{r.crew}</span>}
+              {r.crew && <span className="inline-flex rounded-lg border border-[#f2e3c9] bg-[#fff7ec] px-2.5 py-1.5 text-xs font-bold text-[#b86a00]">{r.crew}</span>}
             </div>
-            <div className="report-foot">
-              <span className="view-link">View details <span aria-hidden>→</span></span>
+            <div className="mt-4 border-t border-[#edf2ef] pt-3.5">
+              <span className="text-sm font-bold text-[#1f8f4e]">View details <span aria-hidden>→</span></span>
             </div>
           </Link>
         ))}
       </div>
-
-      <style>{`
-        .summary-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 22px; }
-        .summary-pill { background: #fff; border: 1px solid #dbe8e1; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #4f665b; display: inline-flex; align-items: center; gap: 8px; }
-        .summary-pill .num { font-weight: 800; font-size: 18px; color: #173a2a; font-family: var(--font-display), sans-serif; }
-        .summary-pill .num.orange { color: #d67d00; }
-        .summary-pill .num.green { color: #1a7a42; }
-        .summary-pill .num.mutedn { color: #6a7f74; }
-        .list { display: grid; gap: 16px; }
-        .report-card { display: block; padding: 22px; text-decoration: none; transition: transform .1s ease, box-shadow .15s ease; }
-        .report-card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(22,48,36,0.07); }
-        .report-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
-        .report-id-row { display: flex; align-items: center; gap: 10px; }
-        .report-id { font-size: 13px; font-weight: 800; color: #5f7268; letter-spacing: .02em; }
-        .report-title { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #173a2a; font-family: var(--font-display), sans-serif; }
-        .report-meta { display: flex; gap: 10px; flex-wrap: wrap; }
-        .meta-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f5f9f7; border: 1px solid #e3ece7; color: #4f665b; border-radius: 8px; font-size: 12px; font-weight: 700; }
-        .meta-chip.ai { background: #eaf6ef; border-color: #d3e8da; color: #1a7a42; }
-        .meta-chip.crew { background: #fff7ec; border-color: #f2e3c9; color: #b86a00; }
-        .report-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf2ef; }
-        .view-link { font-size: 14px; font-weight: 700; color: #1f8f4e; }
-      `}</style>
     </div>
   );
 }

@@ -1,149 +1,123 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { reports, statusTone, type ReportStatus } from "@/lib/data";
 
 const filters: Array<"All" | ReportStatus> = ["All", "Pending", "In Progress", "Resolved"];
+const chip: Record<string, string> = { "pill-green": "bg-[#e6f5ec] text-[#1a7a42]", "pill-orange": "bg-[#fff1dc] text-[#c96f00]", "pill-gray": "bg-[#eef2f0] text-[#5f7268]" };
 
 export default function OperatorPage() {
   const [filter, setFilter] = useState<"All" | ReportStatus>("All");
   const [items, setItems] = useState(reports);
   const [selected, setSelected] = useState(items[0].id);
-
   const visible = useMemo(() => items.filter((r) => (filter === "All" ? true : r.status === filter)), [items, filter]);
   const current = items.find((r) => r.id === selected) || visible[0] || items[0];
-
   function setStatus(id: string, status: ReportStatus) {
     setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status, crew: r.crew || "Hysacam Crew #14" } : r)));
   }
 
   return (
-    <div className="container" style={{ paddingBottom: 30 }}>
-      <div className="page-hero">
-        <p className="eyebrow plain" style={{ marginBottom: 8 }}>Hysacam operator</p>
-        <h1>Map &amp; executions</h1>
-        <p>Monitor incoming reports, dispatch crews, and resolve waste issues across the city.</p>
+    <div className="mx-auto w-[min(1180px,calc(100%-32px))] pb-8 sm:w-[min(1180px,calc(100%-48px))]">
+      <div className="py-7 pb-2">
+        <p className="m-0 mb-2 text-[13px] font-bold uppercase tracking-[0.04em] text-[#1a7a42]">Hysacam operator</p>
+        <h1 className="m-0 mb-1.5 text-[clamp(26px,4vw,38px)] font-[800] tracking-[-0.02em] text-[#163024] [font-family:var(--font-display),var(--font-body),sans-serif]">Map &amp; executions</h1>
+        <p className="m-0 max-w-[720px] text-[16px] leading-7 text-[#5f7268]">Monitor incoming reports, dispatch crews, and resolve waste issues across the city.</p>
       </div>
 
-      <div className="op-layout">
-        <div className="card map-card">
-          <div className="map-head">
+      <div className="mb-5 grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="rounded-2xl border border-[#dbe9e1] bg-white p-5 shadow-[0_6px_18px_rgba(22,48,36,0.04)]">
+          <div className="mb-3.5 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="section-title">Live operations map</h2>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>Douala metropolitan area · {items.filter(i=>i.status!=="Resolved").length} active issues</p>
+              <p className="m-0 text-[13px] font-bold uppercase tracking-[0.04em] text-[#1a7a42]">Live map</p>
+              <h2 className="m-0 mt-1 text-xl font-[800] text-[#163024] [font-family:var(--font-display),var(--font-body),sans-serif]">Douala - report locations</h2>
             </div>
-            <span className="pill pill-green"><span className="dot-live" />Live</span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#fff1dc] px-3 py-1.5 text-xs font-bold text-[#c96f00]"><span className="h-[7px] w-[7px] rounded-full bg-[#2fb86a]" /> {items.filter(i => i.status !== "Resolved").length} active issues</span>
           </div>
-          <div className="map-wrap">
-            <svg viewBox="0 0 800 420" className="map-svg" role="img" aria-label="Operations map of Douala with report pins">
-              <defs>
-                <pattern id="opgrid" width="48" height="48" patternUnits="userSpaceOnUse">
-                  <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#d5e7dc" strokeWidth="1"/>
-                </pattern>
-              </defs>
-              <rect width="800" height="420" fill="#edf6f1"/>
-              <rect width="800" height="420" fill="url(#opgrid)"/>
-              <path d="M0 290 C120 270 190 220 300 240 C420 260 500 170 650 190 C700 197 760 180 800 165" fill="none" stroke="#cfe3d7" strokeWidth="26" strokeLinecap="round"/>
-              <path d="M120 0 L150 170 L260 210 L320 420" fill="none" stroke="#fff" strokeWidth="14"/>
-              <path d="M420 0 L390 160 L540 210 L560 420" fill="none" stroke="#fff" strokeWidth="14"/>
-              <path d="M640 0 L620 150 L700 220 L720 420" fill="none" stroke="#fff" strokeWidth="10"/>
-              <path d="M0 140 L200 150 L420 120 L800 140" fill="none" stroke="#fff" strokeWidth="14"/>
-              <path d="M0 320 L180 300 L360 340 L800 300" fill="none" stroke="#fff" strokeWidth="10"/>
-              <path d="M120 0 L150 170 L260 210 L320 420" fill="none" stroke="#bfd6ca" strokeWidth="5"/>
-              <path d="M420 0 L390 160 L540 210 L560 420" fill="none" stroke="#bfd6ca" strokeWidth="5"/>
-              <path d="M640 0 L620 150 L700 220 L720 420" fill="none" stroke="#bfd6ca" strokeWidth="4"/>
-              <path d="M0 140 L200 150 L420 120 L800 140" fill="none" stroke="#bfd6ca" strokeWidth="5"/>
-              <path d="M0 320 L180 300 L360 340 L800 300" fill="none" stroke="#bfd6ca" strokeWidth="4"/>
-              <text x="250" y="110" fontSize="13" fill="#7a9588" fontWeight="700">AKWA</text>
-              <text x="470" y="260" fontSize="13" fill="#7a9588" fontWeight="700">BONANJO</text>
-              <text x="560" y="120" fontSize="13" fill="#7a9588" fontWeight="700">BASSA</text>
-              <text x="110" y="340" fontSize="13" fill="#7a9588" fontWeight="700">MBOPPI</text>
-
+          <div className="relative overflow-hidden rounded-xl border border-[#dbe8e1]">
+            <svg viewBox="0 0 760 360" className="block h-auto w-full" role="img" aria-label="Map showing report pins">
+              <defs><pattern id="g2" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#d7e7dd" strokeWidth="1"/></pattern></defs>
+              <rect width="760" height="360" fill="#edf6f0"/><rect width="760" height="360" fill="url(#g2)"/>
+              <path d="M0 255 C110 230 160 300 270 270 C380 240 420 165 520 185 C600 200 680 150 760 160 L760 360 L0 360 Z" fill="#dfeee5"/>
+              <g stroke="#fff" strokeWidth="14"><path d="M90 0 L130 360"/><path d="M0 150 L760 120"/><path d="M360 0 L320 360"/><path d="M560 0 L600 360"/><path d="M0 250 L760 220"/></g>
+              <g stroke="#cfe0d6" strokeWidth="2"><path d="M90 0 L130 360"/><path d="M0 150 L760 120"/><path d="M360 0 L320 360"/><path d="M560 0 L600 360"/><path d="M0 250 L760 220"/></g>
+              <g fill="#c9ddd1" stroke="#b7cfc0"><rect x="160" y="45" width="110" height="55" rx="4"/><rect x="420" y="40" width="110" height="60" rx="4"/><rect x="640" y="50" width="90" height="60" rx="4"/><rect x="160" y="170" width="120" height="55" rx="4"/><rect x="410" y="240" width="130" height="70" rx="4"/><rect x="640" y="240" width="90" height="75" rx="4"/><rect x="10" y="50" width="60" height="75" rx="4"/></g>
               {[
-                { x: 290, y: 150, c: "#f39a2d", id: "EW-4092" },
-                { x: 500, y: 290, c: "#dc5a4a", id: "EW-4091" },
-                { x: 590, y: 150, c: "#f39a2d", id: "EW-4088" },
-                { x: 360, y: 90, c: "#1f8f4e", id: "EW-4085" },
-                { x: 160, y: 320, c: "#1f8f4e", id: "EW-4079" },
+                { cx: 470, cy: 120, color: "#f39a2d", id: "EW-4092" }, { cx: 220, cy: 200, color: "#dc5a4a", id: "EW-4091" },
+                { cx: 620, cy: 190, color: "#2fb86a", id: "EW-4088" }, { cx: 340, cy: 290, color: "#8aa095", id: "EW-4085" },
               ].map((p) => (
-                <g key={p.id} transform={`translate(${p.x},${p.y})`} onClick={() => setSelected(p.id)} style={{ cursor: "pointer" }}>
-                  <circle r="18" fill={p.c} opacity="0.18" />
-                  <path d="M12 0C6.5 0 2 4.5 2 10c0 7.5 10 17 10 17s10-9.5 10-17c0-5.5-4.5-10-10-10z" fill={p.c} stroke="#fff" strokeWidth="2"/>
-                  <circle cx="12" cy="10" r="4" fill="#fff"/>
+                <g key={p.id} onClick={() => setSelected(p.id)} style={{ cursor: "pointer" }}>
+                  <circle cx={p.cx} cy={p.cy} r={current.id === p.id ? 20 : 14} fill={p.color} fillOpacity="0.2" />
+                  <circle cx={p.cx} cy={p.cy} r="8" fill={p.color} stroke="#fff" strokeWidth="2" />
                 </g>
               ))}
             </svg>
-            <div className="map-legend">
-              <span><i className="lg r" />Pending</span>
-              <span><i className="lg o" />In progress</span>
-              <span><i className="lg g" />Resolved</span>
+            <div className="flex flex-wrap gap-4 border-t border-[#dbe8e1] bg-white/96 px-3.5 py-2.5 text-xs font-bold text-[#4f665b] sm:absolute sm:right-3.5 sm:bottom-3.5 sm:rounded-xl sm:border sm:shadow-[0_6px_14px_rgba(22,48,36,0.06)]">
+              <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#dc5a4a] align-middle" />Pending</span>
+              <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#f39a2d] align-middle" />In progress</span>
+              <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#2fb86a] align-middle" />Resolved</span>
             </div>
           </div>
         </div>
 
-        <div className="card detail-card">
-          <div className="detail-head">
-            <span className="report-id">{current.id}</span>
-            <span className={`pill ${statusTone[current.status]}`}>{current.status}</span>
+        <div className="flex flex-col rounded-2xl border border-[#dbe9e1] bg-white p-6 shadow-[0_6px_18px_rgba(22,48,36,0.04)]">
+          <div className="mb-2.5 flex items-center justify-between gap-2.5">
+            <span className="text-[13px] font-extrabold text-[#5f7268]">{current.id}</span>
+            <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${chip[statusTone[current.status]]}`}>{current.status}</span>
           </div>
-          <h2 className="detail-title">{current.title}</h2>
-          <p className="muted" style={{ margin: "0 0 14px", fontSize: 14 }}>{current.location}</p>
-          <div className="detail-meta">
-            <div><span className="label">Category</span><p className="meta-val">{current.category}</p></div>
-            <div><span className="label">AI confidence</span><p className="meta-val green">{current.confidence}%</p></div>
-            <div><span className="label">Reported</span><p className="meta-val">{current.time}</p></div>
-            <div><span className="label">Crew</span><p className="meta-val">{current.crew || "Unassigned"}</p></div>
+          <h2 className="m-0 mb-1 text-2xl font-[800] text-[#173a2a] [font-family:var(--font-display),var(--font-body),sans-serif]">{current.title}</h2>
+          <p className="m-0 mb-4 text-sm text-[#5f7268]">{current.location}</p>
+          <div className="mb-3.5 grid grid-cols-2 gap-3.5 border-y border-[#edf2ef] py-3.5">
+            <div><span className="block text-[12px] font-bold uppercase tracking-[0.03em] text-[#7a8b83]">Category</span><p className="m-0 mt-1 text-sm font-bold text-[#1e3a2d]">{current.category}</p></div>
+            <div><span className="block text-[12px] font-bold uppercase tracking-[0.03em] text-[#7a8b83]">Reported</span><p className="m-0 mt-1 text-sm font-bold text-[#1e3a2d]">{current.time}</p></div>
+            <div><span className="block text-[12px] font-bold uppercase tracking-[0.03em] text-[#7a8b83]">AI confidence</span><p className="m-0 mt-1 text-sm font-bold text-[#1e3a2d]">{current.confidence}%</p></div>
+            <div><span className="block text-[12px] font-bold uppercase tracking-[0.03em] text-[#7a8b83]">Assigned crew</span><p className="m-0 mt-1 text-sm font-bold text-[#1a7a42]">{current.crew || "Unassigned"}</p></div>
           </div>
-          <p className="desc">{current.description}</p>
-          <div className="actions">
-            {current.status === "Pending" && (
-              <button className="btn btn-green" onClick={() => setStatus(current.id, "In Progress")}>Dispatch crew</button>
-            )}
-            {current.status === "In Progress" && (
-              <button className="btn btn-primary" onClick={() => setStatus(current.id, "Resolved")}>Mark resolved</button>
-            )}
-            {current.status === "Resolved" && (
-              <span className="pill pill-green" style={{ padding: "10px 16px" }}>✓ Cleanup verified</span>
-            )}
-            <Link href={`/reports/${current.id}`} className="btn btn-outline">Open details</Link>
+          <p className="m-0 flex-1 text-sm leading-7 text-[#4f665b]">{current.description}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            {current.status === "Pending" && <button className="inline-flex items-center gap-2 rounded-xl bg-[#1f8f4e] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_14px_rgba(31,143,78,0.22)] hover:brightness-95" onClick={() => setStatus(current.id, "In Progress")}>Dispatch crew</button>}
+            {current.status === "In Progress" && <button className="inline-flex items-center gap-2 rounded-xl bg-[#f39a2d] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px 14px_rgba(243,154,45,0.28)] hover:brightness-95" onClick={() => setStatus(current.id, "Resolved")}>Mark as resolved</button>}
+            {current.status === "Resolved" && <span className="inline-flex items-center gap-2 rounded-lg bg-[#eaf6ef] px-3 py-2.5 text-sm font-bold text-[#1a7a42]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6 9 17l-5-5"/></svg>Cleanup verified</span>}
+            <Link href={`/reports/${current.id}`} className="inline-flex items-center rounded-xl border border-[#b9d9c7] bg-white px-4 py-2.5 text-sm font-bold text-[#1a7a42] no-underline hover:bg-[#f7fcf9]">Open report</Link>
           </div>
         </div>
       </div>
 
-      <div className="card queue-card">
-        <div className="queue-head">
+      <div className="rounded-2xl border border-[#dbe9e1] bg-white p-5 shadow-[0_6px_18px_rgba(22,48,36,0.04)]">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="section-title">Complaints queue</h2>
-            <p className="muted" style={{ margin: 0, fontSize: 14 }}>Newest reports first · click a row to focus on the map</p>
+            <h2 className="m-0 text-xl font-[800] text-[#163024] [font-family:var(--font-display),var(--font-body),sans-serif]">Report queue</h2>
+            <p className="m-0 mt-1 text-sm text-[#5f7268]">Incoming waste reports from citizens.</p>
           </div>
-          <div className="filters">
+          <div className="flex flex-wrap gap-2">
             {filters.map((f) => (
-              <button key={f} className={`filter-btn ${filter === f ? "active" : ""}`} onClick={() => setFilter(f)}>{f}</button>
+              <button key={f} className={`rounded-xl border px-3.5 py-2 text-[13px] font-bold transition ${filter === f ? "border-[#1f8f4e] bg-[#1f8f4e] text-white" : "border-[#d4e3da] bg-white text-[#557062] hover:bg-[#f7faf8]"}`} onClick={() => setFilter(f)}>{f}</button>
             ))}
           </div>
         </div>
-        <div className="table-wrap">
-          <table>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
             <thead>
-              <tr><th>ID</th><th>Issue</th><th>Location</th><th>Category</th><th>Status</th><th>Reported</th><th>Action</th></tr>
+              <tr className="text-left text-[12px] font-bold uppercase tracking-[0.04em] text-[#5f7268]">
+                {["ID","Issue","Location","Category","Status","Reported","Action"].map(h => <th key={h} className="border-b border-[#dbe9e1] px-3.5 py-3">{h}</th>)}
+              </tr>
             </thead>
             <tbody>
               {visible.map((r) => (
-                <tr key={r.id} className={r.id === current.id ? "selected" : ""} onClick={() => setSelected(r.id)} style={{ cursor: "pointer" }}>
-                  <td style={{ fontWeight: 800, color: "#355243" }}>{r.id}</td>
-                  <td style={{ fontWeight: 700, color: "#173a2a" }}>{r.title}</td>
-                  <td className="muted">{r.location}</td>
-                  <td><span className="meta-chip">{r.category}</span></td>
-                  <td><span className={`pill ${statusTone[r.status]}`}>{r.status}</span></td>
-                  <td className="muted">{r.time}</td>
-                  <td>
+                <tr key={r.id} className={`cursor-pointer border-b border-[#edf2ef] last:border-b-0 ${r.id === current.id ? "bg-[#f4faf7]" : "hover:bg-[#fafdfb]"}`} onClick={() => setSelected(r.id)}>
+                  <td className="px-3.5 py-3.5 font-extrabold text-[#355243]">{r.id}</td>
+                  <td className="px-3.5 py-3.5 font-bold text-[#173a2a]">{r.title}</td>
+                  <td className="px-3.5 py-3.5 text-[#5f7268]">{r.location}</td>
+                  <td className="px-3.5 py-3.5"><span className="inline-flex whitespace-nowrap rounded-lg border border-[#e3ece7] bg-[#f5f9f7] px-2.5 py-1.5 text-xs font-bold text-[#4f665b]">{r.category}</span></td>
+                  <td className="px-3.5 py-3.5"><span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${chip[statusTone[r.status]]}`}>{r.status}</span></td>
+                  <td className="px-3.5 py-3.5 text-[#5f7268]">{r.time}</td>
+                  <td className="px-3.5 py-3.5">
                     {r.status === "Pending" ? (
-                      <button className="btn btn-green btn-sm" onClick={(e) => { e.stopPropagation(); setStatus(r.id, "In Progress"); setSelected(r.id); }}>Dispatch</button>
+                      <button className="rounded-lg bg-[#1f8f4e] px-3 py-2 text-xs font-bold text-white hover:brightness-95" onClick={(e) => { e.stopPropagation(); setStatus(r.id, "In Progress"); setSelected(r.id); }}>Dispatch</button>
                     ) : r.status === "In Progress" ? (
-                      <button className="btn btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); setStatus(r.id, "Resolved"); setSelected(r.id); }}>Resolve</button>
+                      <button className="rounded-lg border border-[#b9d9c7] bg-white px-3 py-2 text-xs font-bold text-[#1a7a42] hover:bg-[#f7fcf9]" onClick={(e) => { e.stopPropagation(); setStatus(r.id, "Resolved"); setSelected(r.id); }}>Resolve</button>
                     ) : (
-                      <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>Done</span>
+                      <span className="text-[13px] font-semibold text-[#5f7268]">Done</span>
                     )}
                   </td>
                 </tr>
@@ -152,36 +126,6 @@ export default function OperatorPage() {
           </table>
         </div>
       </div>
-
-      <style jsx>{`
-        .op-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
-        .map-card { padding: 20px; }
-        .map-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; }
-        .dot-live { width: 7px; height: 7px; background: #2fb86a; border-radius: 50%; display: inline-block; }
-        .map-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #dbe8e1; }
-        .map-svg { width: 100%; height: auto; display: block; }
-        .map-legend { position: absolute; right: 14px; bottom: 14px; background: rgba(255,255,255,0.96); border: 1px solid #dbe8e1; border-radius: 10px; padding: 10px 14px; display: flex; gap: 14px; font-size: 12px; font-weight: 700; color: #4f665b; box-shadow: 0 6px 14px rgba(22,48,36,0.06); }
-        .lg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-        .lg.r { background: #dc5a4a; } .lg.o { background: #f39a2d; } .lg.g { background: #2fb86a; }
-        .detail-card { padding: 24px; display: flex; flex-direction: column; }
-        .detail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-        .report-id { font-size: 13px; font-weight: 800; color: #5f7268; }
-        .detail-title { margin: 0 0 4px; font-size: 24px; font-weight: 800; font-family: var(--font-display), sans-serif; color: #173a2a; }
-        .detail-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid #edf2ef; border-bottom: 1px solid #edf2ef; margin-bottom: 14px; }
-        .meta-val { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #1e3a2d; }
-        .meta-val.green { color: #1a7a42; }
-        .desc { margin: 0; font-size: 14px; line-height: 1.7; color: #4f665b; flex: 1; }
-        .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
-        .queue-card { padding: 20px; }
-        .queue-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; }
-        .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-        .filter-btn { padding: 9px 14px; border-radius: 10px; border: 1px solid #d4e3da; background: #fff; font: inherit; font-size: 13px; font-weight: 700; color: #557062; cursor: pointer; }
-        .filter-btn.active { background: #1f8f4e; color: #fff; border-color: #1f8f4e; }
-        .meta-chip { display: inline-flex; padding: 5px 10px; background: #f5f9f7; border: 1px solid #e3ece7; color: #4f665b; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-        tr.selected td { background: #f4faf7; }
-        @media (max-width: 1100px) { .op-layout { grid-template-columns: 1fr; } }
-        @media (max-width: 700px) { .detail-meta { grid-template-columns: 1fr 1fr; } .map-legend { position: static; margin-top: 10px; border-radius: 0 0 12px 12px; border-top: 0; } .map-wrap { border-radius: 12px 12px 0 0; } }
-      `}</style>
     </div>
   );
 }
